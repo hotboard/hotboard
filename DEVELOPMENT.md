@@ -193,10 +193,10 @@ def main(
 
 核心库提供了统一的 HTTP 请求工具：
 
-- `http_get(url, headers=None, params=None)`：GET 请求
-- `http_post(url, headers=None, data=None, json=None)`：POST 请求
+- `http_get(url, headers=None, *, ssl_context=None)` 获取 JSON。只有贴吧传入专用的 `ssl.create_default_context()`，保留证书和主机名校验。
+- `http_post(url, headers=None, body=None)` 发送请求体并获取 JSON。
 
-这些工具函数已处理常见错误和超时，直接使用即可。
+所有 HTTP 工具的连接超时设为 5 秒，单次请求总超时设为 10 秒。HTTP 4xx 和 5xx 响应在解析前抛出异常。超时、网络错误和解析异常由调用方处理。
 
 ## 11. 时间处理
 
@@ -208,6 +208,8 @@ from hotboard.utils import get_time
 # 自动识别时间戳或时间字符串
 time_str = get_time(raw_data.get("publish_time"))
 ```
+
+腾讯新闻接口用 `-62135596800` 表示缺少发布时间。解析时将其转为 `None`，榜单仍保留该条新闻。
 
 ## 12. 日志记录
 

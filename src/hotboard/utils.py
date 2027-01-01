@@ -6,12 +6,19 @@ import os
 from dataclasses import asdict
 from datetime import datetime
 from email.utils import parsedate_to_datetime
+from ssl import SSLContext
 from typing import Any
 
 import aiohttp
 
 from hotboard.logger import _is_debug, logger
 from hotboard.types import HotItem
+
+_HTTP_TIMEOUT = aiohttp.ClientTimeout(total=10, connect=5, sock_connect=5)
+
+
+def _http_session() -> aiohttp.ClientSession:
+    return aiohttp.ClientSession(timeout=_HTTP_TIMEOUT, raise_for_status=True)
 
 
 def get_proxy() -> str | None:
@@ -24,15 +31,19 @@ def get_proxy() -> str | None:
     )
 
 
-async def http_get(url: str, headers: dict[str, str] | None = None) -> Any:
+async def http_get(
+    url: str, headers: dict[str, str] | None = None, *, ssl_context: SSLContext | None = None
+) -> Any:
     """发送 HTTP GET 请求，返回 JSON 数据"""
     if _is_debug():
         logger.debug(f"GET {url}")
         if headers:
             logger.debug(f"Headers: {headers}")
 
-    async with aiohttp.ClientSession() as session:
-        async with session.get(url, headers=headers, proxy=get_proxy()) as response:
+    async with _http_session() as session:
+        async with session.get(
+            url, headers=headers, proxy=get_proxy(), ssl=ssl_context or True
+        ) as response:
             data = await response.json()
             if _is_debug():
                 logger.debug(f"Status: {response.status}")
@@ -49,7 +60,7 @@ async def http_get_with_headers(
         if headers:
             logger.debug(f"Headers: {headers}")
 
-    async with aiohttp.ClientSession() as session:
+    async with _http_session() as session:
         async with session.get(url, headers=headers, proxy=get_proxy()) as response:
             json_data: dict[str, Any] = await response.json()
             response_headers: dict[str, str] = dict(response.headers)
@@ -68,7 +79,7 @@ async def http_get_text(
         if headers:
             logger.debug(f"Headers: {headers}")
 
-    async with aiohttp.ClientSession() as session:
+    async with _http_session() as session:
         async with session.get(url, headers=headers, proxy=get_proxy()) as response:
             content: bytes = await response.read()
             text = content.decode(encoding, errors="ignore")
@@ -89,7 +100,7 @@ async def http_post(
         if body:
             logger.debug(f"Body: {body}")
 
-    async with aiohttp.ClientSession() as session:
+    async with _http_session() as session:
         async with session.post(url, headers=headers, data=body, proxy=get_proxy()) as response:
             data = await response.json()
             if _is_debug():
@@ -112,7 +123,7 @@ async def http_post_text(
         if body:
             logger.debug(f"Body: {body}")
 
-    async with aiohttp.ClientSession() as session:
+    async with _http_session() as session:
         async with session.post(url, headers=headers, data=body, proxy=get_proxy()) as response:
             content: bytes = await response.read()
             text = content.decode(encoding, errors="ignore")
