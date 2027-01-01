@@ -40,15 +40,15 @@ async def http_get(
         if headers:
             logger.debug(f"Headers: {headers}")
 
-    async with _http_session() as session:
-        async with session.get(
-            url, headers=headers, proxy=get_proxy(), ssl=ssl_context or True
-        ) as response:
-            data = await response.json()
-            if _is_debug():
-                logger.debug(f"Status: {response.status}")
-                logger.debug(f"Response: {str(data)}")
-            return data
+    async with (
+        _http_session() as session,
+        session.get(url, headers=headers, proxy=get_proxy(), ssl=ssl_context or True) as response,
+    ):
+        data = await response.json()
+        if _is_debug():
+            logger.debug(f"Status: {response.status}")
+            logger.debug(f"Response: {data!s}")
+        return data
 
 
 async def http_get_with_headers(
@@ -60,14 +60,16 @@ async def http_get_with_headers(
         if headers:
             logger.debug(f"Headers: {headers}")
 
-    async with _http_session() as session:
-        async with session.get(url, headers=headers, proxy=get_proxy()) as response:
-            json_data: dict[str, Any] = await response.json()
-            response_headers: dict[str, str] = dict(response.headers)
-            if _is_debug():
-                logger.debug(f"Status: {response.status}")
-                logger.debug(f"Response: {str(json_data)}")
-            return json_data, response_headers
+    async with (
+        _http_session() as session,
+        session.get(url, headers=headers, proxy=get_proxy()) as response,
+    ):
+        json_data: dict[str, Any] = await response.json()
+        response_headers: dict[str, str] = dict(response.headers)
+        if _is_debug():
+            logger.debug(f"Status: {response.status}")
+            logger.debug(f"Response: {json_data!s}")
+        return json_data, response_headers
 
 
 async def http_get_text(
@@ -79,14 +81,16 @@ async def http_get_text(
         if headers:
             logger.debug(f"Headers: {headers}")
 
-    async with _http_session() as session:
-        async with session.get(url, headers=headers, proxy=get_proxy()) as response:
-            content: bytes = await response.read()
-            text = content.decode(encoding, errors="ignore")
-            if _is_debug():
-                logger.debug(f"Status: {response.status}")
-                logger.debug(f"Response: {text}")
-            return text
+    async with (
+        _http_session() as session,
+        session.get(url, headers=headers, proxy=get_proxy()) as response,
+    ):
+        content: bytes = await response.read()
+        text = content.decode(encoding, errors="ignore")
+        if _is_debug():
+            logger.debug(f"Status: {response.status}")
+            logger.debug(f"Response: {text}")
+        return text
 
 
 async def http_post(
@@ -100,13 +104,15 @@ async def http_post(
         if body:
             logger.debug(f"Body: {body}")
 
-    async with _http_session() as session:
-        async with session.post(url, headers=headers, data=body, proxy=get_proxy()) as response:
-            data = await response.json()
-            if _is_debug():
-                logger.debug(f"Status: {response.status}")
-                logger.debug(f"Response: {str(data)}")
-            return data
+    async with (
+        _http_session() as session,
+        session.post(url, headers=headers, data=body, proxy=get_proxy()) as response,
+    ):
+        data = await response.json()
+        if _is_debug():
+            logger.debug(f"Status: {response.status}")
+            logger.debug(f"Response: {data!s}")
+        return data
 
 
 async def http_post_text(
@@ -123,14 +129,16 @@ async def http_post_text(
         if body:
             logger.debug(f"Body: {body}")
 
-    async with _http_session() as session:
-        async with session.post(url, headers=headers, data=body, proxy=get_proxy()) as response:
-            content: bytes = await response.read()
-            text = content.decode(encoding, errors="ignore")
-            if _is_debug():
-                logger.debug(f"Status: {response.status}")
-                logger.debug(f"Response: {text}")
-            return text
+    async with (
+        _http_session() as session,
+        session.post(url, headers=headers, data=body, proxy=get_proxy()) as response,
+    ):
+        content: bytes = await response.read()
+        text = content.decode(encoding, errors="ignore")
+        if _is_debug():
+            logger.debug(f"Status: {response.status}")
+            logger.debug(f"Response: {text}")
+        return text
 
 
 def md5_hash(text: str) -> str:
@@ -162,7 +170,7 @@ def get_time(time_input: str | int | None) -> str | None:
             and "-" in time_input
             and time_input.index("T") > time_input.index("-")
         ):
-            dt = datetime.fromisoformat(time_input.replace("Z", "+00:00"))
+            dt = datetime.fromisoformat(time_input)
             return dt.strftime("%Y-%m-%d %H:%M")
 
         # 常见日期格式

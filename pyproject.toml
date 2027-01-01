@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hotboard"
-version = "0.0.2"
+version = "0.0.3"
 description = "多平台热榜数据获取工具，聚合国内外主流资讯、社区、视频等平台热门内容"
 requires-python = ">=3.11"
 dependencies = [
@@ -39,3 +39,7 @@ target-version = ['py311']
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+
+[tool.ruff.lint.per-file-ignores]
+# 各平台的 Typer 命令在函数签名中声明选项及其帮助文本。
+"src/hotboard/platforms/*.py" = ["B008"]
