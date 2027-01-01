@@ -1,10 +1,12 @@
 import asyncio
 import re
 from enum import StrEnum
+from typing import Annotated
 
 import typer
 from bs4 import BeautifulSoup
 
+from hotboard.cli_options import OutputFormatOption
 from hotboard.logger import logger
 from hotboard.types import HotItem, OutputFormat
 from hotboard.utils import format_items_json, get_time, http_get_text
@@ -150,11 +152,12 @@ def format_output(items: list[HotItem], list_type: str, format: OutputFormat) ->
 
 
 def main(
-    type: ListType = typer.Option(
-        ListType.GROUP, help="榜单类型：" + ", ".join([f"{k}={v}" for k, v in LIST_CONFIGS.items()])
-    ),
-    format: OutputFormat = typer.Option(OutputFormat.MARKDOWN, help="输出格式"),
-):
+    type: Annotated[
+        ListType,
+        typer.Option(help="榜单类型：" + ", ".join([f"{k}={v}" for k, v in LIST_CONFIGS.items()])),
+    ] = ListType.GROUP,
+    format: OutputFormatOption = OutputFormat.MARKDOWN,
+) -> None:
     """豆瓣讨论精选和豆瓣电影新片榜"""
     if type == ListType.MOVIE:
         items: list[HotItem] = asyncio.run(fetch_movie())

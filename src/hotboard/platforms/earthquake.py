@@ -1,10 +1,11 @@
 import asyncio
 from datetime import datetime, timedelta
 from enum import StrEnum
-from typing import Any
+from typing import Annotated, Any
 
 import typer
 
+from hotboard.cli_options import OutputFormatOption
 from hotboard.logger import logger
 from hotboard.types import HotItem, OutputFormat
 from hotboard.utils import format_items_json, get_time, http_get
@@ -106,12 +107,12 @@ def format_output(items: list[HotItem], format: OutputFormat) -> str:
 
 
 def main(
-    days: int = typer.Option(7, help="查询天数"),
-    range: LocationRange = typer.Option(
-        LocationRange.CHINA, help="地理区域：china=中国范围，world=世界范围"
-    ),
-    format: OutputFormat = typer.Option(OutputFormat.MARKDOWN, help="输出格式"),
-):
+    days: Annotated[int, typer.Option(help="查询天数")] = 7,
+    range: Annotated[
+        LocationRange, typer.Option(help="地理区域：china=中国范围，world=世界范围")
+    ] = LocationRange.CHINA,
+    format: OutputFormatOption = OutputFormat.MARKDOWN,
+) -> None:
     """中国地震台地震速报"""
     location_range = "" if range == LocationRange.WORLD else "1"
     items: list[HotItem] = asyncio.run(fetch(days, location_range))

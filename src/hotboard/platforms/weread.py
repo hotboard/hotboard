@@ -1,10 +1,11 @@
 import asyncio
 import hashlib
 from enum import StrEnum
-from typing import Any
+from typing import Annotated, Any
 
 import typer
 
+from hotboard.cli_options import OutputFormatOption
 from hotboard.logger import logger
 from hotboard.types import HotItem, OutputFormat
 from hotboard.utils import format_items_json, get_time, http_get
@@ -109,12 +110,12 @@ def format_output(items: list[HotItem], rank_name: str, format: OutputFormat) ->
 
 
 def main(
-    type: RankType = typer.Option(
-        RankType.RISING,
-        help="排行榜类型：" + ", ".join([f"{k}={v}" for k, v in RANK_NAMES.items()]),
-    ),
-    format: OutputFormat = typer.Option(OutputFormat.MARKDOWN, help="输出格式"),
-):
+    type: Annotated[
+        RankType,
+        typer.Option(help="排行榜类型：" + ", ".join([f"{k}={v}" for k, v in RANK_NAMES.items()])),
+    ] = RankType.RISING,
+    format: OutputFormatOption = OutputFormat.MARKDOWN,
+) -> None:
     """微信读书排行榜"""
     items: list[HotItem] = asyncio.run(fetch(type))
     rank_name = RANK_NAMES[type]

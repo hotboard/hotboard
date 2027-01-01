@@ -1,10 +1,11 @@
 import asyncio
 from enum import StrEnum
-from typing import Any
+from typing import Annotated, Any
 from urllib.parse import quote
 
 import typer
 
+from hotboard.cli_options import OutputFormatOption
 from hotboard.logger import logger
 from hotboard.types import HotItem, OutputFormat
 from hotboard.utils import format_items_json, get_time, http_get
@@ -69,11 +70,12 @@ def format_output(items: list[HotItem], article_type: str, format: OutputFormat)
 
 
 def main(
-    type: ArticleType = typer.Option(
-        ArticleType.HOT, help="文章类型：" + ", ".join([f"{t.value}" for t in ArticleType])
-    ),
-    format: OutputFormat = typer.Option(OutputFormat.MARKDOWN, help="输出格式"),
-):
+    type: Annotated[
+        ArticleType,
+        typer.Option(help="文章类型：" + ", ".join([f"{t.value}" for t in ArticleType])),
+    ] = ArticleType.HOT,
+    format: OutputFormatOption = OutputFormat.MARKDOWN,
+) -> None:
     """少数派热榜"""
     items: list[HotItem] = asyncio.run(fetch(type.value))
     print(format_output(items, type.value, format))

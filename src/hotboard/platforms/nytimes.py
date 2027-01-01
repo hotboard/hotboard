@@ -1,9 +1,11 @@
 import asyncio
 from enum import StrEnum
+from typing import Annotated
 
 import feedparser
 import typer
 
+from hotboard.cli_options import OutputFormatOption
 from hotboard.logger import logger
 from hotboard.types import HotItem, OutputFormat
 from hotboard.utils import format_items_json, get_time, http_get_text
@@ -75,11 +77,12 @@ def format_output(items: list[HotItem], area_name: str, format: OutputFormat) ->
 
 
 def main(
-    type: AreaType = typer.Option(
-        AreaType.CHINA, help="地区类型：" + ", ".join([f"{k}={v}" for k, v in AREA_NAMES.items()])
-    ),
-    format: OutputFormat = typer.Option(OutputFormat.MARKDOWN, help="输出格式"),
-):
+    type: Annotated[
+        AreaType,
+        typer.Option(help="地区类型：" + ", ".join([f"{k}={v}" for k, v in AREA_NAMES.items()])),
+    ] = AreaType.CHINA,
+    format: OutputFormatOption = OutputFormat.MARKDOWN,
+) -> None:
     """纽约时报"""
     items: list[HotItem] = asyncio.run(fetch(type))
     area_name = AREA_NAMES[type]

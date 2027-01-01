@@ -1,9 +1,10 @@
 import asyncio
 from enum import StrEnum
-from typing import Any
+from typing import Annotated, Any
 
 import typer
 
+from hotboard.cli_options import OutputFormatOption
 from hotboard.logger import logger
 from hotboard.types import HotItem, OutputFormat
 from hotboard.utils import format_items_json, http_get
@@ -101,12 +102,14 @@ def format_output(items: list[HotItem], type_name: str, format: OutputFormat) ->
 
 
 def main(
-    type: CategoryType = typer.Option(
-        CategoryType.ALL,
-        help="分类类型：" + ", ".join([f"{k}={v}" for k, v in CATEGORY_CONFIGS.items()]),
-    ),
-    format: OutputFormat = typer.Option(OutputFormat.MARKDOWN, help="输出格式"),
-):
+    type: Annotated[
+        CategoryType,
+        typer.Option(
+            help="分类类型：" + ", ".join([f"{k}={v}" for k, v in CATEGORY_CONFIGS.items()])
+        ),
+    ] = CategoryType.ALL,
+    format: OutputFormatOption = OutputFormat.MARKDOWN,
+) -> None:
     """哔哩哔哩热榜"""
     items: list[HotItem] = asyncio.run(fetch(type))
     type_name = CATEGORY_CONFIGS[type]

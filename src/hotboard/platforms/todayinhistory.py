@@ -1,16 +1,18 @@
 import asyncio
 import json
 from datetime import datetime
-from typing import Any
+from typing import Annotated, Any
 
 import typer
 from bs4 import BeautifulSoup
 
+from hotboard.cli_options import OutputFormatOption
 from hotboard.logger import logger
 from hotboard.types import HotItem, OutputFormat
 from hotboard.utils import format_items_json, http_get_text
 
 PLATFORM_NAME = "历史上的今天"
+_TODAY = datetime.now()
 
 
 async def fetch(month: int, day: int) -> list[HotItem]:
@@ -66,10 +68,10 @@ def format_output(items: list[HotItem], month: int, day: int, format: OutputForm
 
 
 def main(
-    month: int = typer.Option(datetime.now().month, help="月份（默认当前月份）"),
-    day: int = typer.Option(datetime.now().day, help="日期（默认当前日期）"),
-    format: OutputFormat = typer.Option(OutputFormat.MARKDOWN, help="输出格式"),
-):
+    month: Annotated[int, typer.Option(help="月份（默认当前月份）")] = _TODAY.month,
+    day: Annotated[int, typer.Option(help="日期（默认当前日期）")] = _TODAY.day,
+    format: OutputFormatOption = OutputFormat.MARKDOWN,
+) -> None:
     """历史上的今天"""
     items: list[HotItem] = asyncio.run(fetch(month, day))
     print(format_output(items, month, day, format))

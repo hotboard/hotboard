@@ -9,10 +9,12 @@
 ```python
 # import 顺序：标准库 -> 第三方库 -> 本地库
 import asyncio
-import typer
-from typing import TypedDict
 from enum import StrEnum
+from typing import Annotated
 
+import typer
+
+from hotboard.cli_options import OutputFormatOption
 from hotboard.types import HotItem, OutputFormat
 from hotboard.utils import http_get, http_post, get_time, format_items_json
 from hotboard.logger import logger
@@ -142,9 +144,9 @@ def format_output(items: list[HotItem], type_name: str, format: OutputFormat) ->
 
 ```python
 def main(
-    type: RankType = typer.Option(RankType.DEFAULT, help="榜单类型"),
-    format: OutputFormat = typer.Option(OutputFormat.MARKDOWN, help="输出格式")
-):
+    type: Annotated[RankType, typer.Option(help="榜单类型")] = RankType.DEFAULT,
+    format: OutputFormatOption = OutputFormat.MARKDOWN,
+) -> None:
     """获取热榜数据"""
     items: list[HotItem] = asyncio.run(fetch(type))
     type_name = RANK_CONFIGS[type]["name"]
@@ -154,7 +156,8 @@ def main(
 
 **实现要点：**
 
-- 使用 typer 进行参数解析
+- 使用 `Annotated` 声明 Typer 选项，将默认值写在等号右侧。
+- 所有平台的 `--format` 复用 `hotboard.cli_options.OutputFormatOption`。
 - 参数类型使用枚举提供类型安全和自动补全
 - 使用 `asyncio.run()` 调用异步函数
 - 日志记录使用 `logger.info()`

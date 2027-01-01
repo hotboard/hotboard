@@ -1,9 +1,9 @@
 import asyncio
 import re
 
-import typer
 from bs4 import BeautifulSoup
 
+from hotboard.cli_options import OutputFormatOption
 from hotboard.logger import logger
 from hotboard.types import HotItem, OutputFormat
 from hotboard.utils import format_items_json, http_get_text
@@ -83,7 +83,7 @@ def format_output(items: list[HotItem], type_name: str, format: OutputFormat) ->
         return "\n".join(lines)
 
 
-def main(format: OutputFormat = typer.Option(OutputFormat.MARKDOWN, help="输出格式")):
+def main(format: OutputFormatOption = OutputFormat.MARKDOWN) -> None:
     """简书热门推荐"""
     items: list[HotItem] = asyncio.run(fetch())
     print(format_output(items, "热门推荐", format))
