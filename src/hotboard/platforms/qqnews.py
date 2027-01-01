@@ -8,6 +8,7 @@ from hotboard.types import HotItem, OutputFormat
 from hotboard.utils import format_items_json, get_time, http_get
 
 PLATFORM_NAME = "腾讯新闻"
+MISSING_TIMESTAMP = -62135596800
 
 
 async def fetch() -> list[HotItem]:
@@ -22,6 +23,7 @@ async def fetch() -> list[HotItem]:
     items: list[HotItem] = []
     for item in item_list:
         item_id: str = item.get("id", "")
+        timestamp: int | str | None = item.get("timestamp")
         hot_item: HotItem = HotItem(
             id=item_id,
             title=item.get("title"),
@@ -29,7 +31,7 @@ async def fetch() -> list[HotItem]:
             cover=item.get("miniProShareImage"),
             author=item.get("source"),
             hot=item.get("hotEvent", {}).get("hotScore"),
-            time=get_time(item.get("timestamp")),
+            time=get_time(None if timestamp == MISSING_TIMESTAMP else timestamp),
             url=f"https://new.qq.com/rain/a/{item_id}",
             mobile_url=f"https://view.inews.qq.com/k/{item_id}",
         )

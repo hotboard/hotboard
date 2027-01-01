@@ -1,4 +1,5 @@
 import asyncio
+import ssl
 from typing import Any
 
 import typer
@@ -9,11 +10,14 @@ from hotboard.utils import format_items_json, get_time, http_get
 
 PLATFORM_NAME = "百度贴吧"
 
+# 贴吧部分节点在显式声明 HTTP/1.1 ALPN 时握手超时，保留默认证书和主机名校验。
+_SSL_CONTEXT = ssl.create_default_context()
+
 
 async def fetch() -> list[HotItem]:
     """获取百度贴吧热议榜"""
     url: str = "https://tieba.baidu.com/hottopic/browse/topicList"
-    data: dict[str, Any] = await http_get(url)
+    data: dict[str, Any] = await http_get(url, ssl_context=_SSL_CONTEXT)
     topic_list: list[dict[str, Any]] = (
         data.get("data", {}).get("bang_topic", {}).get("topic_list", [])
     )
