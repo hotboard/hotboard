@@ -1,9 +1,10 @@
 import asyncio
 from enum import StrEnum
-from typing import Any
+from typing import Annotated, Any
 
 import typer
 
+from hotboard.cli_options import OutputFormatOption
 from hotboard.logger import logger
 from hotboard.types import HotItem, OutputFormat
 from hotboard.utils import format_items_json, get_time, http_get
@@ -123,15 +124,18 @@ def format_output(
 
 
 def main(
-    type: ChannelType = typer.Option(
-        ChannelType.ALL,
-        help="频道类型：" + ", ".join([f"{k}={v}" for k, v in CHANNEL_CONFIGS.items()]),
-    ),
-    range: TimeRange = typer.Option(
-        TimeRange.DAY, help="时间范围：" + ", ".join([f"{k}={v}" for k, v in RANGE_CONFIGS.items()])
-    ),
-    format: OutputFormat = typer.Option(OutputFormat.MARKDOWN, help="输出格式"),
-):
+    type: Annotated[
+        ChannelType,
+        typer.Option(
+            help="频道类型：" + ", ".join([f"{k}={v}" for k, v in CHANNEL_CONFIGS.items()])
+        ),
+    ] = ChannelType.ALL,
+    range: Annotated[
+        TimeRange,
+        typer.Option(help="时间范围：" + ", ".join([f"{k}={v}" for k, v in RANGE_CONFIGS.items()])),
+    ] = TimeRange.DAY,
+    format: OutputFormatOption = OutputFormat.MARKDOWN,
+) -> None:
     """AcFun 排行榜"""
     items: list[HotItem] = asyncio.run(fetch(type, range))
     print(format_output(items, type, range, format))

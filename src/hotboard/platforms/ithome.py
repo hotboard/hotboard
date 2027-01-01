@@ -1,10 +1,12 @@
 import asyncio
 import re
 from enum import StrEnum
+from typing import Annotated
 
 import typer
 from bs4 import BeautifulSoup
 
+from hotboard.cli_options import OutputFormatOption
 from hotboard.logger import logger
 from hotboard.types import HotItem, OutputFormat
 from hotboard.utils import format_items_json, http_get_text
@@ -170,11 +172,12 @@ def format_output(items: list[HotItem], type_name: str, format: OutputFormat) ->
 
 
 def main(
-    type: RankType = typer.Option(
-        RankType.HOT, help="榜单类型：" + ", ".join([f"{k}={v}" for k, v in RANK_CONFIGS.items()])
-    ),
-    format: OutputFormat = typer.Option(OutputFormat.MARKDOWN, help="输出格式"),
-):
+    type: Annotated[
+        RankType,
+        typer.Option(help="榜单类型：" + ", ".join([f"{k}={v}" for k, v in RANK_CONFIGS.items()])),
+    ] = RankType.HOT,
+    format: OutputFormatOption = OutputFormat.MARKDOWN,
+) -> None:
     """IT 之家榜单和喜加一最新动态"""
     if type == RankType.XIJIAYI:
         items: list[HotItem] = asyncio.run(fetch_xijiayi())

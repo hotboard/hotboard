@@ -1,9 +1,11 @@
 import asyncio
 from enum import StrEnum
+from typing import Annotated
 
 import typer
 from bs4 import BeautifulSoup
 
+from hotboard.cli_options import OutputFormatOption
 from hotboard.logger import logger
 from hotboard.types import HotItem, OutputFormat
 from hotboard.utils import format_items_json, http_get_text
@@ -140,12 +142,12 @@ def format_output(items: list[HotItem], trend_type: str, format: OutputFormat) -
 
 
 def main(
-    type: TrendType = typer.Option(
-        TrendType.DAILY,
-        help="榜单分类：" + ", ".join([f"{k}={v}" for k, v in TREND_CONFIGS.items()]),
-    ),
-    format: OutputFormat = typer.Option(OutputFormat.MARKDOWN, help="输出格式"),
-):
+    type: Annotated[
+        TrendType,
+        typer.Option(help="榜单分类：" + ", ".join([f"{k}={v}" for k, v in TREND_CONFIGS.items()])),
+    ] = TrendType.DAILY,
+    format: OutputFormatOption = OutputFormat.MARKDOWN,
+) -> None:
     """GitHub Trending"""
     items: list[HotItem] = asyncio.run(fetch(type))
     print(format_output(items, type, format))

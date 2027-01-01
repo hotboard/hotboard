@@ -1,8 +1,7 @@
 import asyncio
 from typing import Any
 
-import typer
-
+from hotboard.cli_options import OutputFormatOption
 from hotboard.logger import logger
 from hotboard.types import HotItem, OutputFormat
 from hotboard.utils import format_items_json, get_time, http_get
@@ -62,7 +61,7 @@ def format_output(items: list[HotItem], format: OutputFormat) -> str:
         return "\n".join(lines)
 
 
-def main(format: OutputFormat = typer.Option(OutputFormat.MARKDOWN, help="输出格式")):
+def main(format: OutputFormatOption = OutputFormat.MARKDOWN) -> None:
     """腾讯新闻热点榜"""
     items: list[HotItem] = asyncio.run(fetch())
     print(format_output(items, format))

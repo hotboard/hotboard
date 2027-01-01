@@ -1,9 +1,10 @@
 import asyncio
-from typing import Any
+from typing import Annotated, Any
 from urllib.parse import quote
 
 import typer
 
+from hotboard.cli_options import OutputFormatOption
 from hotboard.logger import logger
 from hotboard.types import HotItem, OutputFormat
 from hotboard.utils import format_items_json, http_get
@@ -56,9 +57,9 @@ def format_output(items: list[HotItem], province: str, format: OutputFormat) -> 
 
 
 def main(
-    province: str = typer.Option("", help="预警区域（省份名称，例如：广东省）"),
-    format: OutputFormat = typer.Option(OutputFormat.MARKDOWN, help="输出格式"),
-):
+    province: Annotated[str, typer.Option(help="预警区域（省份名称，例如：广东省）")] = "",
+    format: OutputFormatOption = OutputFormat.MARKDOWN,
+) -> None:
     """中央气象台气象预警"""
     items: list[HotItem] = asyncio.run(fetch(province))
     area: str = province if province else "全国"

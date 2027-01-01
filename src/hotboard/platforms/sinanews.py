@@ -2,10 +2,11 @@ import asyncio
 import json
 from datetime import datetime
 from enum import StrEnum
-from typing import Any, TypedDict
+from typing import Annotated, Any, TypedDict
 
 import typer
 
+from hotboard.cli_options import OutputFormatOption
 from hotboard.logger import logger
 from hotboard.types import HotItem, OutputFormat
 from hotboard.utils import format_items_json, get_time, http_get_text
@@ -107,12 +108,14 @@ def format_output(items: list[HotItem], rank_name: str, format: OutputFormat) ->
 
 
 def main(
-    type: RankType = typer.Option(
-        RankType.ALL,
-        help="榜单类型：" + ", ".join([f"{k}={v['name']}" for k, v in RANK_CONFIGS.items()]),
-    ),
-    format: OutputFormat = typer.Option(OutputFormat.MARKDOWN, help="输出格式"),
-):
+    type: Annotated[
+        RankType,
+        typer.Option(
+            help="榜单类型：" + ", ".join([f"{k}={v['name']}" for k, v in RANK_CONFIGS.items()])
+        ),
+    ] = RankType.ALL,
+    format: OutputFormatOption = OutputFormat.MARKDOWN,
+) -> None:
     """新浪新闻"""
     items: list[HotItem] = asyncio.run(fetch(type))
     rank_name = RANK_CONFIGS[type]["name"]

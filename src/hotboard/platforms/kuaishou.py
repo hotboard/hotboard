@@ -3,8 +3,7 @@ import json
 from typing import Any
 from urllib.parse import unquote
 
-import typer
-
+from hotboard.cli_options import OutputFormatOption
 from hotboard.logger import logger
 from hotboard.types import HotItem, OutputFormat
 from hotboard.utils import format_items_json, http_get_text
@@ -88,7 +87,7 @@ def format_output(items: list[HotItem], format: OutputFormat) -> str:
         return "\n".join(lines)
 
 
-def main(format: OutputFormat = typer.Option(OutputFormat.MARKDOWN, help="输出格式")):
+def main(format: OutputFormatOption = OutputFormat.MARKDOWN) -> None:
     """快手热榜"""
     items: list[HotItem] = asyncio.run(fetch())
     print(format_output(items, format))

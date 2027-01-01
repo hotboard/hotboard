@@ -1,8 +1,9 @@
 import asyncio
-from typing import Any
+from typing import Annotated, Any
 
 import typer
 
+from hotboard.cli_options import OutputFormatOption
 from hotboard.logger import logger
 from hotboard.types import HotItem, OutputFormat
 from hotboard.utils import format_items_json, http_get
@@ -75,12 +76,17 @@ def format_output(items: list[HotItem], type_name: str, format: OutputFormat) ->
 
 
 def main(
-    category: str = typer.Option(
-        "1", help="分类 ID（默认 1 = 综合），运行 hotboard-juejin --list-categories 查看所有分类"
-    ),
-    list_categories: bool = typer.Option(False, "--list-categories", help="列出所有可用分类"),
-    format: OutputFormat = typer.Option(OutputFormat.MARKDOWN, help="输出格式"),
-):
+    category: Annotated[
+        str,
+        typer.Option(
+            help="分类 ID（默认 1 = 综合），运行 hotboard-juejin --list-categories 查看所有分类"
+        ),
+    ] = "1",
+    list_categories: Annotated[
+        bool, typer.Option("--list-categories", help="列出所有可用分类")
+    ] = False,
+    format: OutputFormatOption = OutputFormat.MARKDOWN,
+) -> None:
     """稀土掘金文章榜"""
     categories: dict[str, str] = asyncio.run(get_categories())
 

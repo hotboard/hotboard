@@ -2,10 +2,11 @@ import asyncio
 import json
 import re
 from enum import StrEnum
-from typing import Any
+from typing import Annotated, Any
 
 import typer
 
+from hotboard.cli_options import OutputFormatOption
 from hotboard.logger import logger
 from hotboard.types import HotItem, OutputFormat
 from hotboard.utils import format_items_json, http_get_text
@@ -105,12 +106,14 @@ def format_output(items: list[HotItem], search_type: str, format: OutputFormat) 
 
 
 def main(
-    type: SearchType = typer.Option(
-        SearchType.REALTIME,
-        help="热搜类别：" + ", ".join([f"{k}={v}" for k, v in SEARCH_CONFIGS.items()]),
-    ),
-    format: OutputFormat = typer.Option(OutputFormat.MARKDOWN, help="输出格式"),
-):
+    type: Annotated[
+        SearchType,
+        typer.Option(
+            help="热搜类别：" + ", ".join([f"{k}={v}" for k, v in SEARCH_CONFIGS.items()])
+        ),
+    ] = SearchType.REALTIME,
+    format: OutputFormatOption = OutputFormat.MARKDOWN,
+) -> None:
     """百度热搜"""
     items: list[HotItem] = asyncio.run(fetch(type))
     type_name = SEARCH_CONFIGS[type]

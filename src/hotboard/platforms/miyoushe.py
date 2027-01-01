@@ -1,9 +1,10 @@
 import asyncio
 from enum import StrEnum
-from typing import Any
+from typing import Annotated, Any
 
 import typer
 
+from hotboard.cli_options import OutputFormatOption
 from hotboard.logger import logger
 from hotboard.types import HotItem, OutputFormat
 from hotboard.utils import format_items_json, get_time, http_get
@@ -100,15 +101,16 @@ def format_output(
 
 
 def main(
-    game: GameType = typer.Option(
-        GameType.YS, help="游戏类型：" + ", ".join([f"{k}={v}" for k, v in GAME_NAMES.items()])
-    ),
-    type: ContentType = typer.Option(
-        ContentType.NEWS,
-        help="内容类型：" + ", ".join([f"{k}={v}" for k, v in CONTENT_NAMES.items()]),
-    ),
-    format: OutputFormat = typer.Option(OutputFormat.MARKDOWN, help="输出格式"),
-):
+    game: Annotated[
+        GameType,
+        typer.Option(help="游戏类型：" + ", ".join([f"{k}={v}" for k, v in GAME_NAMES.items()])),
+    ] = GameType.YS,
+    type: Annotated[
+        ContentType,
+        typer.Option(help="内容类型：" + ", ".join([f"{k}={v}" for k, v in CONTENT_NAMES.items()])),
+    ] = ContentType.NEWS,
+    format: OutputFormatOption = OutputFormat.MARKDOWN,
+) -> None:
     """米游社游戏公告/活动/咨询"""
     items: list[HotItem] = asyncio.run(fetch(game, type))
     game_name = GAME_NAMES[game]
